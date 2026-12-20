@@ -20,7 +20,9 @@ SNAKE_COLOR = (0, 255, 0)
 
 SPEED = 10
 
-screen = None
+pygame.init()
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption('Изгиб Питона')
 clock = pygame.time.Clock()
 
 
@@ -147,11 +149,6 @@ def handle_keys(snake):
 
 def main():
     """Запуск игрового цикла."""
-    global screen
-
-    pygame.init()
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-    pygame.display.set_caption('Изгиб Питона')
     screen.fill(BOARD_BACKGROUND_COLOR)
 
     snake = Snake()
