@@ -1,3 +1,5 @@
+"""Игра Изгиб Питона."""
+
 from random import choice, randint
 
 import pygame
@@ -8,6 +10,7 @@ GRID_SIZE = 20
 
 GRID_WIDTH = SCREEN_WIDTH // GRID_SIZE
 GRID_HEIGHT = SCREEN_HEIGHT // GRID_SIZE
+CENTER_POSITION = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
 
 UP = (0, -1)
 DOWN = (0, 1)
@@ -29,24 +32,24 @@ clock = pygame.time.Clock()
 class GameObject:
     """Базовый класс игровых объектов."""
 
-    def __init__(self):
+    def __init__(self, position=CENTER_POSITION, body_color=None):
         """Задать изначальные координаты и цвет."""
-        self.position = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-        self.body_color = None
+        self.position = position
+        self.body_color = body_color
 
     def draw(self):
         """Нарисовать объект."""
-        pass
+        raise NotImplementedError('Метод нужно реализовать в дочернем классе.')
 
 
 class Apple(GameObject):
     """Класс яблока."""
 
-    def __init__(self):
+    def __init__(self, position=CENTER_POSITION, body_color=APPLE_COLOR,
+                 occupied=()):
         """Задать цвет и место яблока."""
-        super().__init__()
-        self.body_color = APPLE_COLOR
-        self.randomize_position()
+        super().__init__(position, body_color)
+        self.randomize_position(occupied)
 
     def randomize_position(self, occupied=()):
         """Выбор случайной клетки."""
@@ -70,10 +73,9 @@ class Apple(GameObject):
 class Snake(GameObject):
     """Класс змейки."""
 
-    def __init__(self):
+    def __init__(self, position=CENTER_POSITION, body_color=SNAKE_COLOR):
         """Задать начальную змейку."""
-        super().__init__()
-        self.body_color = SNAKE_COLOR
+        super().__init__(position, body_color)
         self.length = 1
         self.positions = [self.position]
         self.direction = RIGHT
@@ -99,11 +101,10 @@ class Snake(GameObject):
         y = (y + dy * GRID_SIZE) % SCREEN_HEIGHT
 
         self.positions.insert(0, (x, y))
-        self.last = None
-
-        if len(self.positions) > self.length:
-            self.last = self.positions[-1]
+        self.last = (
             self.positions.pop()
+            if len(self.positions) > self.length else None
+        )
 
     def draw(self):
         """Нарисовать змейку и убрать её след."""
@@ -118,7 +119,6 @@ class Snake(GameObject):
 
     def reset(self):
         """Вернуть змейку в начальное состояние."""
-        self.position = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
         self.length = 1
         self.positions = [self.position]
         self.direction = choice([UP, DOWN, LEFT, RIGHT])
@@ -152,10 +152,7 @@ def main():
     screen.fill(BOARD_BACKGROUND_COLOR)
 
     snake = Snake()
-    apple = Apple()
-
-    if apple.position in snake.positions:
-        apple.randomize_position(snake.positions)
+    apple = Apple(occupied=snake.positions)
 
     while True:
         handle_keys(snake)
@@ -173,7 +170,7 @@ def main():
 
             apple.randomize_position(snake.positions)
 
-        if head in snake.positions[1:]:
+        elif head in snake.positions[1:]:
             snake.reset()
             screen.fill(BOARD_BACKGROUND_COLOR)
 
